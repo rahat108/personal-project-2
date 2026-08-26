@@ -1,1 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Congratulations Alan 🎉</title>
+<style>
+  :root{
+    --ink:#2b2620;
+    --accent:#e8956b;
+    --accent-2:#7fb99b;
+  }
+  *{ box-sizing: border-box; }
+  html, body{
+    margin:0;
+    padding:0;
+    width:100%;
+    height:100%;
+    overflow:hidden;
+    background:#ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  }
 
+  .stage{
+    position:relative;
+    width:100vw;
+    height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap: clamp(16px, 4vw, 64px);
+    padding: clamp(12px, 3vh, 32px) clamp(16px, 5vw, 72px);
+  }
+
+  /* soft decorative confetti dots, purely CSS, no scroll impact */
+  .confetti{
+    position:absolute;
+    border-radius:50%;
+    opacity:0.55;
+  }
+
+  .video-wrap{
+    position:relative;
+    height: min(88vh, 720px);
+    aspect-ratio: 478 / 850;
+    flex: 0 1 auto;
+    border-radius: 28px;
+    overflow:hidden;
+    background:#efece2;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.12), 0 4px 14px rgba(0,0,0,0.06);
+  }
+
+  .video-wrap video{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+  }
+
+  .sound-btn{
+    position:absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255,255,255,0.92);
+    border: none;
+    border-radius: 999px;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    display:flex;
+    align-items:center;
+    gap:8px;
+    cursor:pointer;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+    transition: opacity .3s ease, transform .3s ease;
+  }
+  .sound-btn:active{ transform: translateX(-50%) scale(0.96); }
+  .sound-btn.hidden{
+    opacity:0;
+    pointer-events:none;
+  }
+
+  .text-wrap{
+    flex: 0 1 auto;
+    max-width: 46vw;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    text-align:left;
+  }
+
+  .eyebrow{
+    font-size: clamp(13px, 1.6vw, 18px);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent-2);
+    font-weight:700;
+    margin: 0 0 clamp(6px,1vh,14px) 2px;
+  }
+
+  h1{
+    margin:0;
+    line-height: 1.05;
+    font-weight: 800;
+    color: var(--ink);
+    font-size: clamp(30px, 6.6vw, 84px);
+    letter-spacing: -0.01em;
+  }
+
+  h1 .name{
+    display:block;
+    color: var(--accent);
+    font-size: clamp(38px, 8.5vw, 108px);
+    margin-top: 0.08em;
+  }
+
+  .sub{
+    margin: clamp(10px,2vh,20px) 0 0 2px;
+    font-size: clamp(14px, 2vw, 20px);
+    color: #6b6357;
+    max-width: 34ch;
+  }
+
+  @media (max-width: 760px){
+    .stage{
+      flex-direction: column;
+      gap: 14px;
+      padding: 14px;
+    }
+    .video-wrap{ height: min(56vh, 520px); }
+    .text-wrap{ max-width: 92vw; text-align:center; align-items:center; }
+    .sub{ max-width: 40ch; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+
+  <div class="video-wrap">
+    <video id="clip" autoplay muted loop playsinline preload="auto">
+      <source src="assets/beaver.mp4" type="video/mp4">
+    </video>
+    <button class="sound-btn" id="soundBtn" aria-label="Turn sound on">
+      🔊 Tap for sound
+    </button>
+  </div>
+
+  <div class="text-wrap">
+    <p class="eyebrow">Big day, big cheers</p>
+    <h1>Congratulations<span class="name">Alan!</span></h1>
+    <p class="sub">A little dancing beaver stopped by to say it — so proud of you. 🎉</p>
+  </div>
+
+</div>
+
+<script>
+  // Lightweight confetti dots, generated once, no layout thrash, no scrollbars.
+  (function(){
+    const stage = document.getElementById('stage');
+    const colors = ['#e8956b', '#7fb99b', '#f2c14e', '#8aa9d6'];
+    const count = 16;
+    for (let i = 0; i < count; i++){
+      const d = document.createElement('div');
+      d.className = 'confetti';
+      const size = 6 + (i % 4) * 4;
+      d.style.width = size + 'px';
+      d.style.height = size + 'px';
+      d.style.background = colors[i % colors.length];
+      d.style.left = (Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 100) + 'vw';
+      d.style.top = (Math.abs(Math.sin(i * 78.233) * 12345.678) % 100) + 'vh';
+      stage.appendChild(d);
+    }
+  })();
+
+  // Autoplay is muted by default (browser policy). One tap unmutes + keeps the song playing.
+  const clip = document.getElementById('clip');
+  const soundBtn = document.getElementById('soundBtn');
+
+  function enableSound(){
+    clip.muted = false;
+    clip.volume = 1;
+    clip.play().catch(() => {});
+    soundBtn.classList.add('hidden');
+  }
+
+  soundBtn.addEventListener('click', enableSound);
+
+  // If the browser happens to allow unmuted autoplay, hide the button proactively.
+  clip.addEventListener('play', () => {
+    if (!clip.muted) soundBtn.classList.add('hidden');
+  });
+</script>
+
+</body>
+</html>
